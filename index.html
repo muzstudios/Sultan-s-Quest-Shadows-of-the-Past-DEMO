@@ -2,66 +2,77 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <title>Sultan’s Quest DEMO! - Developed by Film Editörü</title>
+    <title>Sultan’s Quest DEMO! - Film Editörü</title>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&display=swap" rel="stylesheet">
     <style>
-        :root { --gold: #d4af37; --red: #8b0000; --dark: #0a0a0a; }
+        :root { --gold: #d4af37; --red: #8b0000; --dark: #0a0a0a; --paper: #f2e3bc; }
         body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; font-family: 'Cinzel Decorative', cursive; overflow: hidden; color: white; user-select: none; }
 
-        /* --- GİRİŞ EKRANI VE İSİM --- */
+        /* --- DEVASA GİRİŞ --- */
         .overlay { position: fixed; inset: 0; z-index: 9000; background: radial-gradient(circle, #2c1e12 0%, #000 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; }
-        
-        /* LOGO ALANI */
-        .game-logo { width: 350px; height: auto; margin-bottom: 10px; filter: drop-shadow(0 0 20px var(--gold)); }
-        
-        /* O MEŞHUR İSİM */
-        .dev-signature { font-size: 1.2rem; letter-spacing: 5px; color: var(--gold); margin-bottom: 40px; text-shadow: 0 0 10px var(--gold); opacity: 0.9; }
-        .dev-signature span { color: #fff; font-weight: 900; }
-
         .huge-epaulette { width: 280px; height: 400px; background: #4a0404; border: 12px solid var(--gold); border-radius: 140px 140px 30px 30px; margin: 20px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 40px 80px #000; transition: 0.4s; }
-        .huge-epaulette:hover { transform: scale(1.05); box-shadow: 0 0 100px var(--gold); }
+        .huge-epaulette:hover { transform: scale(1.1); box-shadow: 0 0 100px var(--gold); }
+        .huge-epaulette span { font-size: 5rem; color: var(--gold); }
 
-        /* --- SAVAŞ VE MASA --- */
+        /* --- SAVAŞ ALANI --- */
         #war-theater { display: none; position: absolute; inset: 0; background: #1a1a1a; z-index: 1000; overflow: hidden; }
-        .battalion { position: absolute; width: 120px; padding: 10px; background: rgba(0,0,0,0.9); border: 2px solid var(--gold); border-radius: 5px; cursor: move; text-align: center; z-index: 20; }
+        #map-bg { position: absolute; inset: 0; opacity: 0.2; background: url('https://www.transparenttextures.com/patterns/pinstriped-suit.png'); pointer-events: none; }
+        #river { position: absolute; top: 40%; width: 100%; height: 100px; background: rgba(0, 50, 150, 0.4); border-top: 3px solid var(--gold); z-index: 5; }
         
-        #game-ui { display: none; width: 100%; height: 100%; }
-        #news-ticker { position: fixed; top: 95px; width: 100%; background: rgba(139,0,0,0.8); color: white; padding: 10px; text-align: center; border-bottom: 2px solid var(--gold); z-index: 500; display: none; }
+        .battalion { position: absolute; width: 120px; padding: 10px; background: rgba(0,0,0,0.9); border: 2px solid var(--gold); border-radius: 5px; cursor: move; text-align: center; z-index: 20; }
+        .unit-label { font-size: 10px; color: var(--gold); border-bottom: 1px solid #333; margin-bottom: 5px; }
+        .unit-count { font-size: 22px; font-family: sans-serif; }
+        .enemy-bat { border-color: #ff4444; color: #ff4444; }
 
-        #main-flag { width: 320px; height: 190px; border: 5px solid var(--gold); margin: 120px auto; background: var(--red); display: flex; align-items: center; justify-content: center; font-size: 6rem; transition: 2s; }
+        /* --- DUYURU PANOSU --- */
+        #news-ticker { position: fixed; top: 95px; width: 100%; background: rgba(139,0,0,0.8); color: white; padding: 10px; text-align: center; font-size: 1.1rem; border-bottom: 2px solid var(--gold); z-index: 500; display: none; }
+
+        /* --- MASA VE BAYRAK --- */
+        #game-ui { display: none; width: 100%; height: 100%; }
+        #flag-zone { position: absolute; top: 120px; left: 50%; transform: translateX(-50%); width: 320px; height: 190px; border: 5px solid var(--gold); overflow: hidden; background: #1a1a1a; }
+        #main-flag { width: 100%; height: 100%; background: var(--red); display: flex; align-items: center; justify-content: center; font-size: 6rem; transition: 2s; }
         .torn { clip-path: polygon(0% 0%, 100% 0%, 85% 55%, 100% 100%, 5% 90%, 0% 50%); filter: grayscale(0.7) brightness(0.4); }
 
         #royal-desk { position: absolute; bottom: 0; width: 100%; height: 35%; background: linear-gradient(to top, #000, #2a1107); border-top: 8px solid var(--gold); display: flex; justify-content: center; align-items: center; gap: 40px; }
         .desk-obj { width: 120px; height: 120px; border: 4px solid var(--gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 3rem; background: #1a0f05; }
+        
+        /* SON EKRAN */
+        #end-screen { display: none; position: fixed; inset: 0; background: #000; z-index: 9999; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
     </style>
 </head>
 <body>
 
     <div id="start-screen" class="overlay">
-        <img src="logo.png" alt="Sultan's Quest DEMO!" class="game-logo" onerror="this.style.display='none'">
-        <h1 id="fallback-title" style="font-size: 3.5rem; color: var(--gold); margin:0;">SULTAN'S QUEST</h1>
-        <h2 style="color: var(--gold); letter-spacing: 12px; margin-top:-10px; margin-bottom: 5px;">DEMO!</h2>
-        
-        <div class="dev-signature">A GAME BY <span>FİLM EDİTÖRÜ</span></div>
-        
-        <button onclick="showScreen('avatar-screen')" style="padding:15px 50px; background:var(--gold); border:none; cursor:pointer; font-family:'Cinzel Decorative'; font-weight:bold;">SEFERE BAŞLA</button>
+        <h1 style="font-size: 4.5rem; color: var(--gold); margin-bottom: 0;">SULTAN'S QUEST</h1>
+        <h2 style="color: var(--gold); letter-spacing: 10px; margin-top: 0; opacity: 0.8;">DEMO!</h2>
+        <button onclick="showScreen('avatar-screen')" style="padding:20px 60px; background:var(--gold); border:none; cursor:pointer; font-family:'Cinzel Decorative'; font-weight:bold; margin-top: 20px;">SEFERE BAŞLA</button>
+        <p style="color:gray; margin-top:30px;">MİMARLAR: FİLM EDİTÖRÜ</p>
     </div>
 
     <div id="avatar-screen" class="overlay" style="display:none;">
         <h2 style="color:var(--gold)">MAKAMINI SEÇ PAŞAM</h2>
         <div style="display:flex;">
-            <div class="huge-epaulette" onclick="startGame()"><span>★ ★ ★</span><h2>PAŞA</h2></div>
-            <div class="huge-epaulette" onclick="startGame()"><span>⚓</span><h2>YAVER</h2></div>
+            <div class="huge-epaulette" onclick="startGame('PAŞA')"><span>★ ★ ★</span><h2>PAŞA</h2></div>
+            <div class="huge-epaulette" onclick="startGame('YAVER')"><span>⚓</span><h2>YAVER</h2></div>
+        </div>
+    </div>
+
+    <div id="war-theater">
+        <div id="map-bg"></div>
+        <div id="river"></div>
+        <div id="army-layer"></div>
+        <div style="position:fixed; bottom:20px; width:100%; text-align:center; z-index:2000;">
+            <button onclick="closeWar()" style="padding:15px 40px; background:var(--gold); border:none; cursor:pointer;">MASAYA DÖN</button>
         </div>
     </div>
 
     <div id="game-ui">
-        <div id="news-ticker">Dersaadet'te Saltanat Rüzgarları...</div>
+        <div id="news-ticker">Demo Sürümü: Saltanat Devam Ediyor...</div>
         <div style="position:fixed; top:0; width:100%; display:flex; justify-content:space-around; padding:25px; background:rgba(0,0,0,0.9); border-bottom:4px solid var(--gold);">
             <div id="stat-name" style="color:var(--gold); font-size:1.8rem;">YAVUZ SULTAN SELİM</div>
             <div id="stat-tasks" style="font-size:1.8rem;">GÖREV: 10</div>
         </div>
-        <div id="main-flag">☪</div>
+        <div id="flag-zone"><div id="main-flag">☪</div></div>
         <div id="royal-desk">
             <div class="desk-obj" onclick="openWar()">⚔</div>
             <div class="desk-obj" onclick="doAction()">💰</div>
@@ -69,33 +80,30 @@
         </div>
     </div>
 
-    <div id="war-theater">
-        <div id="army-layer"></div>
-        <div style="position:fixed; bottom:20px; width:100%; text-align:center;"><button onclick="closeWar()" style="padding:15px 40px; background:var(--gold); border:none; cursor:pointer;">MASAYA DÖN</button></div>
-    </div>
-
-    <div id="end-screen" class="overlay" style="display:none;">
-        <h1 style="font-size: 3rem; color: var(--gold);">DEMO TAMAMLANDI!</h1>
-        <p style="font-size: 1.2rem; margin-bottom: 30px;">Tüm Padişahları dize getirdin.</p>
-        <div class="dev-signature" style="font-size: 1.5rem;">BAŞ MİMAR: <span>FİLM EDİTÖRÜ</span></div>
-        <button onclick="location.reload()" style="margin-top:20px; padding:10px 30px; background:var(--gold); border:none; cursor:pointer;">TEKRAR OYNA</button>
+    <div id="end-screen">
+        <h1 style="font-size: 4rem; color: var(--gold);">DEMO TAMAMLANDI!</h1>
+        <p style="font-size: 1.5rem;">Sultan's Quest macerasının sonuna geldin.</p>
+        <p style="color: gray;">Full Sürüm Çok Yakında Steam'de!</p>
+        <button onclick="location.reload()" style="margin-top:30px; padding:15px 40px; background:var(--gold); border:none; cursor:pointer;">BAŞA DÖN</button>
     </div>
 
     <script>
+        // TAM PADİŞAH LİSTESİ (Vahdettin'e kadar)
         const silsile = [
-            {n: "Yavuz Sultan Selim", m: 500, e: 300},
-            {n: "Kanuni Sultan Süleyman", m: 600, e: 400},
-            {n: "Abdülmecid", m: 350, e: 750},
-            {n: "Abdülaziz", m: 300, e: 850},
-            {n: "V. Murad", m: 250, e: 900},
-            {n: "II. Abdülhamid", m: 200, e: 1100},
-            {n: "V. Mehmed Reşad", m: 150, e: 1300},
-            {n: "Vahdettin", m: 100, e: 1600}
+            {n: "Yavuz Sultan Selim", m: 500, e: 300, news: "Doğu Seferi Zaferle Sonuçlandı!"},
+            {n: "Kanuni Sultan Süleyman", m: 600, e: 400, news: "Cihanın Sultanı Avrupa Kapılarında!"},
+            {n: "Abdülmecid", m: 350, e: 750, news: "Tanzimat İlan Edildi. Harita Değişiyor!"},
+            {n: "Abdülaziz", m: 300, e: 850, news: "Büyük Donanma Haliç'te!"},
+            {n: "V. Murad", m: 250, e: 900, news: "Zorlu Günler Geçiyor..."},
+            {n: "II. Abdülhamid", m: 200, e: 1100, news: "Zorlu Satranç Başladı. Mühimmat Azalıyor!"},
+            {n: "V. Mehmed Reşad", m: 150, e: 1300, news: "Cihan Harbi'nin Ateşi Düştü!"},
+            {n: "Vahdettin", m: 100, e: 1600, news: "Payitaht İçin Son Mücadele!"}
         ];
+        
         let sIdx = 0; let tasks = 10;
 
         function showScreen(id) {
-            document.querySelectorAll('.overlay, #game-ui, #war-theater').forEach(s => s.style.display = 'none');
+            document.querySelectorAll('.overlay, #game-ui, #war-theater, #end-screen').forEach(s => s.style.display = 'none');
             const el = document.getElementById(id);
             if(id === 'game-ui' || id === 'war-theater') el.style.display = 'block';
             else el.style.display = 'flex';
@@ -107,10 +115,17 @@
         function closeWar() { showScreen('game-ui'); }
 
         function spawnUnits() {
-            const layer = document.getElementById('army-layer'); layer.innerHTML = '';
+            const layer = document.getElementById('army-layer');
+            layer.innerHTML = '';
+            
+            // Bizim Ordu (Demo zorluk sistemi)
             createTabur("SÖĞÜT ALAYI", 550, 650, silsile[sIdx].m + 100, "gold", false);
-            createTabur("OSMANLI ORDUSU", 150, 600, silsile[sIdx].m, "red", false);
-            createTabur("HAÇLI/İTİLAF", 350, 100, silsile[sIdx].e, "black", false, true);
+            createTabur("ASAKİR-İ MANSURE", 150, 600, silsile[sIdx].m, "red", false);
+            createTabur("DEMO TOPÇU BİRLİĞİ", 350, 700, 150, "orange", true);
+
+            // Düşman Güçleri
+            const enName = sIdx < 2 ? "HAÇLI ORDUSU" : "İTİLAF GÜÇLERİ";
+            createTabur(enName, 350, 100, silsile[sIdx].e, "black", false, true);
         }
 
         function createTabur(name, x, y, count, color, isRanged, isEnemy=false) {
@@ -118,9 +133,23 @@
             b.className = `battalion ${isEnemy ? 'enemy-bat' : ''}`;
             b.style.left = x + 'px'; b.style.top = y + 'px';
             b.dataset.count = count; b.dataset.enemy = isEnemy;
-            b.innerHTML = `<div style="font-size:10px; color:var(--gold)">${name}</div><div class="count-val" style="font-size:20px;">${count}</div>`;
+            b.innerHTML = `<div class="unit-label">${name}</div><div class="unit-count">${count}</div>`;
             if(!isEnemy) makeDraggable(b);
             document.getElementById('army-layer').appendChild(b);
+
+            if(isRanged) setInterval(() => { if(b.style.display !== 'none') autoFire(b); }, 2500);
+        }
+
+        function autoFire(el) {
+            const enemies = document.querySelectorAll('.enemy-bat');
+            enemies.forEach(enm => {
+                if(enm.style.display !== 'none') {
+                    let c = parseInt(enm.dataset.count);
+                    c -= 8; enm.dataset.count = c;
+                    enm.querySelector('.unit-count').innerText = c;
+                    if(c <= 0) enm.style.display = 'none';
+                }
+            });
         }
 
         function makeDraggable(el) {
@@ -137,18 +166,18 @@
         }
 
         function checkMelee(el) {
-            document.querySelectorAll('.battalion').forEach(enm => {
-                if(enm !== el) {
-                    let dx = Math.abs(el.offsetLeft - enm.offsetLeft);
-                    let dy = Math.abs(el.offsetTop - enm.offsetTop);
-                    if(dx < 100 && dy < 80) {
-                        let c1 = parseInt(el.dataset.count); let c2 = parseInt(enm.dataset.count);
-                        c1 -= (sIdx >= 2 ? 10 : 3); c2 -= 5;
-                        el.dataset.count = c1; enm.dataset.count = c2;
-                        el.querySelector('.count-val').innerText = c1; enm.querySelector('.count-val').innerText = c2;
-                        if(c1 <= 0) el.style.display = 'none';
-                        if(c2 <= 0) enm.style.display = 'none';
-                    }
+            document.querySelectorAll('.enemy-bat').forEach(enm => {
+                let dx = Math.abs(el.offsetLeft - enm.offsetLeft);
+                let dy = Math.abs(el.offsetTop - enm.offsetTop);
+                if(dx < 110 && dy < 90) {
+                    let c1 = parseInt(el.dataset.count);
+                    let c2 = parseInt(enm.dataset.count);
+                    c1 -= (sIdx >= 2 ? 10 : 4); c2 -= 5;
+                    el.dataset.count = c1; enm.dataset.count = c2;
+                    el.querySelector('.unit-count').innerText = c1;
+                    enm.querySelector('.unit-count').innerText = c2;
+                    if(c1 <= 0) el.style.display = 'none';
+                    if(c2 <= 0) enm.style.display = 'none';
                 }
             });
         }
@@ -156,12 +185,17 @@
         function doAction() {
             tasks--;
             document.getElementById('stat-tasks').innerText = "GÖREV: " + tasks;
+            document.getElementById('news-ticker').innerText = silsile[sIdx].news;
             if(sIdx >= 2) document.getElementById('main-flag').classList.add('torn');
+
             if(tasks <= 0) {
                 sIdx++;
-                if(sIdx >= silsile.length) { showScreen('end-screen'); return; }
-                document.getElementById('stat-name').innerText = silsile[sIdx].n.toUpperCase();
+                if(sIdx >= silsile.length) {
+                    showScreen('end-screen');
+                    return;
+                }
                 tasks = 10;
+                document.getElementById('stat-name').innerText = silsile[sIdx].n.toUpperCase();
             }
         }
     </script>
